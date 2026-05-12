@@ -1,0 +1,244 @@
+@import "admin-lte/plugins/fontawesome-free/css/all.min.css";
+@import "admin-lte/plugins/overlayScrollbars/css/OverlayScrollbars.min.css";
+@import "admin-lte/plugins/icheck-bootstrap/icheck-bootstrap.min.css";
+@import "admin-lte/dist/css/adminlte.min.css";
+
+:root {
+    --crm-radius: 0.65rem;
+    --crm-primary: #635bff;
+    --crm-primary-600: #4f46e5;
+    --crm-bg: #f6f7fb;
+    --crm-card: #ffffff;
+    --crm-text: #111827;
+}
+
+body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+        "Segoe UI Emoji";
+    color: var(--crm-text);
+}
+
+.content-wrapper {
+    background: var(--crm-bg);
+}
+
+.card,
+.info-box,
+.small-box {
+    border-radius: var(--crm-radius);
+}
+
+.card {
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.btn-primary,
+.bg-primary {
+    background-color: var(--crm-primary) !important;
+    border-color: var(--crm-primary) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--crm-primary-600) !important;
+    border-color: var(--crm-primary-600) !important;
+}
+
+.text-primary {
+    color: var(--crm-primary) !important;
+}
+
+.nav-sidebar .nav-item > .nav-link.active {
+    background-color: rgba(99, 91, 255, 0.14);
+    color: var(--crm-text);
+}
+
+.nav-sidebar .nav-item > .nav-link.active .nav-icon {
+    color: var(--crm-primary);
+}
+
+.btn {
+    border-radius: 0.55rem;
+}
+
+.form-control,
+.custom-select {
+    border-radius: 0.55rem;
+}
+
+.main-sidebar {
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.06);
+}
+
+.nav-sidebar .nav-item > .nav-link {
+    border-radius: 0.55rem;
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: rgba(17, 24, 39, 0.06);
+    border-radius: 0.5rem;
+}
+
+.crm-toast-container {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1080;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+}
+
+.crm-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    transform: translateY(-8px);
+    opacity: 0;
+    transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.crm-toast--show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.crm-toast__body {
+    font-size: 0.95rem;
+    line-height: 1.25rem;
+    color: var(--crm-text);
+    flex: 1;
+}
+
+.crm-toast__close {
+    border: 0;
+    background: transparent;
+    padding: 0 4px;
+    font-size: 20px;
+    line-height: 16px;
+    color: rgba(0, 0, 0, 0.45);
+}
+
+.crm-toast--success {
+    border-left: 4px solid #22c55e;
+}
+
+.crm-toast--error {
+    border-left: 4px solid #ef4444;
+}
+
+.crm-toast--info {
+    border-left: 4px solid var(--crm-primary);
+}
+
+body.dark-mode .crm-toast {
+    background: #111827;
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode .crm-toast__body {
+    color: #e5e7eb;
+}
+
+body.dark-mode .crm-toast__close {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    animation: skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+body.dark-mode {
+    --crm-bg: #0b1020;
+    --crm-card: #10172a;
+    --crm-text: #e5e7eb;
+}
+
+body.dark-mode .content-wrapper {
+    background: var(--crm-bg);
+}
+
+body.dark-mode .card,
+body.dark-mode .info-box,
+body.dark-mode .small-box {
+    background: var(--crm-card);
+    color: var(--crm-text);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.crm-kanban {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(280px, 1fr);
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+.crm-kanban-column {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: var(--crm-radius);
+    min-height: 240px;
+}
+
+body.dark-mode .crm-kanban-column {
+    background: rgba(16, 23, 42, 0.7);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.crm-kanban-column-header {
+    padding: 0.75rem 0.75rem 0.25rem 0.75rem;
+}
+
+.crm-kanban-column-body {
+    padding: 0.5rem 0.75rem 0.75rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.crm-kanban-card {
+    background: var(--crm-card);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    cursor: grab;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.crm-kanban-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.06);
+}
+
+.crm-kanban-card.crm-kanban-card-dragging {
+    opacity: 0.65;
+}
+
+.crm-kanban-column.crm-kanban-column-dragover {
+    outline: 2px solid rgba(99, 91, 255, 0.35);
+    outline-offset: 2px;
+}
