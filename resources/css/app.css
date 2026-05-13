@@ -1,6 +1,6 @@
-@import "admin-lte/plugins/fontawesome-free/css/all.min.css";
-@import "admin-lte/plugins/overlayScrollbars/css/OverlayScrollbars.min.css";
-@import "admin-lte/plugins/icheck-bootstrap/icheck-bootstrap.min.css";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+@import "overlayscrollbars/css/OverlayScrollbars.min.css";
+@import "icheck-bootstrap/icheck-bootstrap.min.css";
 @import "admin-lte/dist/css/adminlte.min.css";
 
 :root {
@@ -366,4 +366,193 @@ body.dark-mode .crm-kanban-column {
 .crm-kanban-column.crm-kanban-column-dragover {
     outline: 2px solid rgba(99, 91, 255, 0.35);
     outline-offset: 2px;
+}
+
+.sf-auth {
+    min-height: 100vh;
+    background: #f3f2f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+}
+
+.sf-auth__main {
+    width: 100%;
+    max-width: 420px;
+}
+
+.sf-auth__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #0b5cab;
+    margin-bottom: 18px;
+}
+
+.sf-brand__mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #0176d3;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+}
+
+.sf-brand__name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.sf-auth__card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 6px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+    padding: 22px 22px;
+}
+
+.sf-card__title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 700;
+    text-align: center;
+    color: #1b1e23;
+}
+
+.sf-card__subtitle {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    color: rgba(27, 30, 35, 0.72);
+}
+
+.sf-field {
+    margin-top: 14px;
+}
+
+.sf-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: rgba(27, 30, 35, 0.85);
+}
+
+.sf-input.form-control {
+    height: 40px;
+    border-radius: 4px;
+    border-color: #d8dde6;
+    padding: 0 12px;
+}
+
+.sf-input.form-control:focus {
+    border-color: #0176d3;
+    box-shadow: 0 0 0 1px #0176d3;
+}
+
+.sf-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.sf-link {
+    color: #0176d3;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sf-link:hover {
+    text-decoration: underline;
+}
+
+.sf-primary-btn.btn {
+    height: 40px;
+    border-radius: 4px;
+    font-weight: 700;
+    background: #0176d3;
+    border-color: #0176d3;
+}
+
+.sf-primary-btn.btn:hover,
+.sf-primary-btn.btn:focus {
+    background: #0b5cab;
+    border-color: #0b5cab;
+}
+
+.sf-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 12px;
+    color: rgba(27, 30, 35, 0.55);
+    font-size: 12px;
+}
+
+.sf-divider::before,
+.sf-divider::after {
+    content: "";
+    height: 1px;
+    background: rgba(27, 30, 35, 0.12);
+    flex: 1;
+}
+
+.sf-callout {
+    border: 1px solid rgba(1, 118, 211, 0.25);
+    background: rgba(1, 118, 211, 0.06);
+    border-radius: 6px;
+    padding: 12px 12px;
+    font-size: 13px;
+    color: rgba(27, 30, 35, 0.85);
+    margin-top: 14px;
+}
+
+.sf-callout__title {
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.sf-auth__footer {
+    margin-top: 16px;
+    text-align: center;
+}
+
+.sf-auth__footer-links {
+    font-size: 12px;
+    color: rgba(27, 30, 35, 0.65);
+}
+
+.sf-auth__footer-links a {
+    color: #0176d3;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sf-auth__footer-links a:hover {
+    text-decoration: underline;
+}
+
+.sf-auth__footer-copy {
+    margin-top: 6px;
+    font-size: 12px;
+    color: rgba(27, 30, 35, 0.55);
+}
+
+@media (max-width: 420px) {
+    .sf-auth__card {
+        padding: 18px 16px;
+    }
 }

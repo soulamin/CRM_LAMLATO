@@ -129,10 +129,10 @@ class Index extends Component
 
         $subjectExists = match ($subjectType) {
             User::class => $subjectId === $userId,
-            Account::class => $subjectId ? Account::query()->whereKey($subjectId)->exists() : false,
-            Contact::class => $subjectId ? Contact::query()->whereKey($subjectId)->exists() : false,
-            Lead::class => $subjectId ? Lead::query()->whereKey($subjectId)->exists() : false,
-            Opportunity::class => $subjectId ? Opportunity::query()->whereKey($subjectId)->exists() : false,
+            Account::class => $subjectId ? Account::query()->visibleTo(Auth::user())->whereKey($subjectId)->exists() : false,
+            Contact::class => $subjectId ? Contact::query()->visibleTo(Auth::user())->whereKey($subjectId)->exists() : false,
+            Lead::class => $subjectId ? Lead::query()->visibleTo(Auth::user())->whereKey($subjectId)->exists() : false,
+            Opportunity::class => $subjectId ? Opportunity::query()->visibleTo(Auth::user())->whereKey($subjectId)->exists() : false,
             default => false,
         };
 
@@ -160,7 +160,7 @@ class Index extends Component
         }
 
         if ($subjectType === Lead::class && $subjectId) {
-            $lead = Lead::query()->find($subjectId);
+            $lead = Lead::query()->visibleTo(Auth::user())->find($subjectId);
             if ($lead && ! in_array($lead->status, ['converted', 'unqualified'], true)) {
                 if (in_array($validated['activity_type'], ['call', 'email'], true) && $lead->status === 'new') {
                     $lead->status = 'contacted';
@@ -215,10 +215,10 @@ class Index extends Component
             'types' => self::TYPES,
             'targets' => [
                 'users' => collect([['id' => Auth::id(), 'name' => 'Eu']]),
-                'accounts' => Account::query()->orderBy('name')->limit(200)->get(['id', 'name']),
-                'contacts' => Contact::query()->orderBy('last_name')->limit(200)->get(['id', 'first_name', 'last_name', 'email']),
-                'leads' => Lead::query()->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'first_name', 'last_name', 'company', 'email']),
-                'opportunities' => Opportunity::query()->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'name']),
+                'accounts' => Account::query()->visibleTo(Auth::user())->orderBy('name')->limit(200)->get(['id', 'name']),
+                'contacts' => Contact::query()->visibleTo(Auth::user())->orderBy('last_name')->limit(200)->get(['id', 'first_name', 'last_name', 'email']),
+                'leads' => Lead::query()->visibleTo(Auth::user())->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'first_name', 'last_name', 'company', 'email']),
+                'opportunities' => Opportunity::query()->visibleTo(Auth::user())->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'name']),
             ],
         ])->layoutData([
             'header' => 'Atividades',

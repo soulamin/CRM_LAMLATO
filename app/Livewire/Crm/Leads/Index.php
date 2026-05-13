@@ -2,19 +2,18 @@
 
 namespace App\Livewire\Crm\Leads;
 
-use App\Models\Account;
-use App\Models\Contact;
 use App\Models\CustomFieldDefinition;
 use App\Models\CustomFieldValue;
 use App\Models\Lead;
 use App\Models\Tag;
-use App\Models\Task;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use App\Services\Crm\LeadConversionService;
+use RuntimeException;
 
 #[Layout('layouts.app')]
 class Index extends Component
@@ -79,7 +78,7 @@ class Index extends Component
 
     public function openEdit(int $id): void
     {
-        $lead = Lead::query()->with(['tags'])->findOrFail($id);
+        $lead = Lead::query()->visibleTo(Auth::user())->with(['tags'])->findOrFail($id);
 
         $this->editingId = $lead->id;
         $this->first_name = $lead->first_name;
@@ -134,8 +133,17 @@ class Index extends Component
 
         $userId = Auth::id();
 
+        if (($validated['account_id'] ?? null) !== null) {
+            $accountId = (int) $validated['account_id'];
+            $accountVisible = Account::query()->visibleTo(Auth::user())->whereKey($accountId)->exists();
+            if (! $accountVisible) {
+                $this->addError('account_id', 'Selecione uma conta válida.');
+                return;
+            }
+        }
+
         if ($this->editingId) {
-            $lead = Lead::query()->findOrFail($this->editingId);
+            $lead = Lead::query()->visibleTo(Auth::user())->findOrFail($this->editingId);
             $lead->fill($data);
             $lead->score = $lead->calculateScore();
             $lead->updated_by = $userId;
@@ -167,87 +175,38 @@ class Index extends Component
 
     public function convert(int $id): void
     {
-        $lead = Lead::query()->findOrFail($id);
+        $this->convertInternal($id, false);
+    }
 
-        if ($lead->status === 'converted' || $lead->converted_at) {
-            session()->flash('status', 'Este lead já foi convertido.');
+    public function convertWithOpportunity(int $id): void
+    {
+        $this->convertInternal($id, true);
+    }
+
+    private function convertInternal(int $id, bool $createOpportunity): void
+    {
+        $lead = Lead::query()->visibleTo(Auth::user())->findOrFail($id);
+
+        try {
+            $result = app(LeadConversionService::class)->convert($lead, $createOpportunity);
+        } catch (RuntimeException $e) {
+            session()->flash('status', $e->getMessage());
             return;
         }
 
-        if ($lead->account_id) {
-            $account = Account::query()->findOrFail($lead->account_id);
-        } else {
-            $accountName = trim((string) ($lead->company ?: $lead->display_name));
-            if ($accountName === '') {
-                $accountName = 'Cliente';
-            }
+        $message = $createOpportunity
+            ? 'Lead convertido. Conta, contato e oportunidade criados.'
+            : 'Lead convertido. Conta e contato criados.';
 
-            $account = new Account([
-                'name' => $accountName,
-                'phone' => $lead->phone,
-            ]);
-            $account->owner_id = Auth::id();
-            $account->created_by = Auth::id();
-            $account->updated_by = Auth::id();
-            $account->save();
+        session()->flash('success', $message);
+        $this->dispatch('crm-notify', message: $message, type: 'success');
 
-            $lead->account_id = $account->id;
-        }
-
-        $contact = new Contact([
-            'account_id' => $account->id,
-            'first_name' => $lead->first_name,
-            'last_name' => $lead->last_name,
-            'email' => $lead->email,
-            'phone' => $lead->phone,
-        ]);
-        $contact->owner_id = Auth::id();
-        $contact->created_by = Auth::id();
-        $contact->updated_by = Auth::id();
-        $contact->save();
-
-        $lead->status = 'converted';
-        $lead->converted_account_id = $account->id;
-        $lead->converted_contact_id = $contact->id;
-        $lead->converted_at = now();
-        $lead->score = $lead->calculateScore();
-        $lead->updated_by = Auth::id();
-        $lead->save();
-
-        session()->flash('success', 'Lead convertido para cliente (Conta + Contato).');
-        $this->dispatch('crm-notify', message: 'Lead convertido. Tarefas iniciais criadas.', type: 'success');
-
-        $userId = Auth::id();
-        Task::query()->create([
-            'taskable_type' => Account::class,
-            'taskable_id' => $account->id,
-            'title' => 'Onboarding do cliente',
-            'description' => 'Revisar contexto do lead e definir próximos passos.',
-            'due_at' => now()->addDay(),
-            'status' => 'open',
-            'priority' => 'high',
-            'assigned_to' => $userId,
-            'created_by' => $userId,
-        ]);
-
-        Task::query()->create([
-            'taskable_type' => Account::class,
-            'taskable_id' => $account->id,
-            'title' => 'Agendar próxima interação',
-            'description' => 'Agendar ligação/reunião de alinhamento com o cliente.',
-            'due_at' => now()->addDays(3),
-            'status' => 'open',
-            'priority' => 'medium',
-            'assigned_to' => $userId,
-            'created_by' => $userId,
-        ]);
-
-        $this->redirectRoute('crm.accounts.show', ['account' => $account->id], navigate: true);
+        $this->redirectRoute('crm.accounts.show', ['account' => $result->account->id], navigate: true);
     }
 
     public function delete(int $id): void
     {
-        Lead::query()->findOrFail($id)->delete();
+        Lead::query()->visibleTo(Auth::user())->findOrFail($id)->delete();
         session()->flash('success', 'Lead removido.');
     }
 
@@ -335,7 +294,10 @@ class Index extends Component
     {
         $q = trim($this->q);
 
-        $query = Lead::query()->with(['tags', 'account:id,name'])->orderBy('updated_at', 'desc');
+        $query = Lead::query()
+            ->visibleTo(Auth::user())
+            ->with(['tags', 'account:id,name'])
+            ->orderBy('updated_at', 'desc');
 
         if (Str::length($q) >= 2) {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $q).'%';
@@ -356,7 +318,7 @@ class Index extends Component
             'leads' => $query->paginate(12),
             'statuses' => self::STATUSES,
             'customFieldDefinitions' => $this->customFieldDefinitions(),
-            'accountsForSelect' => Account::query()->orderBy('name')->limit(300)->get(['id', 'name']),
+            'accountsForSelect' => Account::query()->visibleTo(Auth::user())->orderBy('name')->limit(300)->get(['id', 'name']),
         ])->layoutData([
             'header' => 'Leads',
             'breadcrumbs' => [

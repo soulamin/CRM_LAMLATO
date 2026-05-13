@@ -23,6 +23,9 @@
                                     <option value="{{ $acc->id }}">{{ $acc->name }}</option>
                                 @endforeach
                             </select>
+                            <a href="{{ route('crm.opportunities.kanban') }}" class="btn btn-light">
+                                <i class="fas fa-columns mr-1"></i> Kanban
+                            </a>
                             <button type="button" class="btn btn-primary" wire:click="openCreate">
                                 <i class="fas fa-plus mr-1"></i> Nova
                             </button>
@@ -83,7 +86,9 @@
                                     @forelse ($opportunities as $opp)
                                         <tr wire:key="op-{{ $opp->id }}">
                                             <td>
-                                                <div class="font-weight-semibold">{{ $opp->name }}</div>
+                                                <a href="{{ route('crm.opportunities.show', ['opportunity' => $opp->id]) }}" class="font-weight-semibold text-dark">
+                                                    {{ $opp->name }}
+                                                </a>
                                                 <div class="small text-muted">
                                                     @if ($opp->close_date) Fechamento: {{ $opp->close_date->format('d/m/Y') }} @endif
                                                     @if ($opp->probability !== null) · {{ $opp->probability }}% @endif

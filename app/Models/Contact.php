@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,25 @@ class Contact extends Model
 {
     use HasFactory;
     use SoftDeletes;
+
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->can('crm.manage_all')) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $sub) use ($user) {
+            $sub
+                ->where('owner_id', $user->id)
+                ->orWhere(function (Builder $q) use ($user) {
+                    $q->whereNull('owner_id')->where('created_by', $user->id);
+                });
+        });
+    }
 
     protected $fillable = [
         'account_id',

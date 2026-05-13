@@ -84,7 +84,7 @@ class Index extends Component
 
     public function openEdit(int $id): void
     {
-        $opportunity = Opportunity::query()->with(['tags'])->findOrFail($id);
+        $opportunity = Opportunity::query()->visibleTo(Auth::user())->with(['tags'])->findOrFail($id);
 
         $this->editingId = $opportunity->id;
         $this->name = (string) $opportunity->name;
@@ -140,10 +140,20 @@ class Index extends Component
         $userId = Auth::id();
         $tagsRaw = (string) ($validated['tags'] ?? '');
 
+        if (($validated['account_id'] ?? null) !== null) {
+            $accountId = (int) $validated['account_id'];
+            $accountVisible = Account::query()->visibleTo(Auth::user())->whereKey($accountId)->exists();
+            if (! $accountVisible) {
+                $this->addError('account_id', 'Selecione uma conta válida.');
+                return;
+            }
+        }
+
         if ($this->editingId) {
-            $opportunity = Opportunity::query()->findOrFail($this->editingId);
+            $opportunity = Opportunity::query()->visibleTo(Auth::user())->findOrFail($this->editingId);
             $opportunity->fill($data);
             $opportunity->updated_by = $userId;
+            $opportunity->normalizeStageAttributes();
             $opportunity->save();
 
             $this->syncTags($opportunity, $tagsRaw);
@@ -156,6 +166,7 @@ class Index extends Component
             $opportunity->owner_id = $userId;
             $opportunity->created_by = $userId;
             $opportunity->updated_by = $userId;
+            $opportunity->normalizeStageAttributes();
             $opportunity->save();
 
             $this->syncTags($opportunity, $tagsRaw);
@@ -171,7 +182,7 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        Opportunity::query()->findOrFail($id)->delete();
+        Opportunity::query()->visibleTo(Auth::user())->findOrFail($id)->delete();
         session()->flash('success', 'Oportunidade removida.');
     }
 
@@ -258,6 +269,7 @@ class Index extends Component
         $q = trim($this->q);
 
         $query = Opportunity::query()
+            ->visibleTo(Auth::user())
             ->with(['account:id,name'])
             ->with(['tags:id,name'])
             ->orderBy('updated_at', 'desc');
@@ -276,6 +288,7 @@ class Index extends Component
         }
 
         $pipeline = Opportunity::query()
+            ->visibleTo(Auth::user())
             ->selectRaw('stage, COUNT(*) as total_count, COALESCE(SUM(amount), 0) as total_amount')
             ->groupBy('stage')
             ->get()
@@ -284,7 +297,7 @@ class Index extends Component
         return view('livewire.crm.opportunities.index', [
             'opportunities' => $query->paginate(12),
             'stages' => self::STAGES,
-            'accountsForSelect' => Account::query()->orderBy('name')->limit(200)->get(['id', 'name']),
+            'accountsForSelect' => Account::query()->visibleTo(Auth::user())->orderBy('name')->limit(200)->get(['id', 'name']),
             'pipeline' => $pipeline,
             'customFieldDefinitions' => $this->customFieldDefinitions(),
         ])->layoutData([

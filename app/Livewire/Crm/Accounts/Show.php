@@ -50,7 +50,9 @@ class Show extends Component
 
     public function mount(Account $account): void
     {
-        $this->account = $account;
+        $this->account = Account::query()
+            ->visibleTo(Auth::user())
+            ->findOrFail($account->id);
     }
 
     public function loadMoreTimeline(): void

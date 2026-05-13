@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
 
         $permissions = [
             'crm.access',
+            'crm.manage_all',
             'accounts.manage',
             'contacts.manage',
             'leads.manage',
@@ -45,7 +46,7 @@ class DatabaseSeeder extends Seeder
 
         $adminRole->syncPermissions($permissionModels);
         $managerRole->syncPermissions(array_values(array_filter($permissionModels, fn ($p) => $p->name !== 'users.manage')));
-        $sellerRole->syncPermissions(array_values(array_filter($permissionModels, fn ($p) => ! in_array($p->name, ['users.manage', 'custom_fields.manage'], true))));
+        $sellerRole->syncPermissions(array_values(array_filter($permissionModels, fn ($p) => ! in_array($p->name, ['crm.manage_all', 'users.manage', 'custom_fields.manage'], true))));
 
         $admin = User::query()->firstOrCreate(
             ['email' => 'admin@crm.local'],

@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -57,6 +58,8 @@ class AuthenticationTest extends TestCase
     public function test_navigation_menu_can_be_rendered(): void
     {
         $user = User::factory()->create();
+        $permission = Permission::findOrCreate('crm.access', 'web');
+        $user->givePermissionTo($permission);
 
         $this->actingAs($user);
 
@@ -64,22 +67,21 @@ class AuthenticationTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSeeVolt('layout.navigation');
+            ->assertSee('Buscar no CRM')
+            ->assertSee('Sair');
     }
 
     public function test_users_can_logout(): void
     {
         $user = User::factory()->create();
+        $permission = Permission::findOrCreate('crm.access', 'web');
+        $user->givePermissionTo($permission);
 
         $this->actingAs($user);
 
-        $component = Volt::test('layout.navigation');
+        $response = $this->post(route('logout'));
 
-        $component->call('logout');
-
-        $component
-            ->assertHasNoErrors()
-            ->assertRedirect('/');
+        $response->assertRedirect(route('login'));
 
         $this->assertGuest();
     }

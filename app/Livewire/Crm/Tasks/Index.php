@@ -133,10 +133,10 @@ class Index extends Component
 
         $taskableExists = match ($taskableType) {
             User::class => $taskableId === $userId,
-            Account::class => $taskableId ? Account::query()->whereKey($taskableId)->exists() : false,
-            Contact::class => $taskableId ? Contact::query()->whereKey($taskableId)->exists() : false,
-            Lead::class => $taskableId ? Lead::query()->whereKey($taskableId)->exists() : false,
-            Opportunity::class => $taskableId ? Opportunity::query()->whereKey($taskableId)->exists() : false,
+            Account::class => $taskableId ? Account::query()->visibleTo(Auth::user())->whereKey($taskableId)->exists() : false,
+            Contact::class => $taskableId ? Contact::query()->visibleTo(Auth::user())->whereKey($taskableId)->exists() : false,
+            Lead::class => $taskableId ? Lead::query()->visibleTo(Auth::user())->whereKey($taskableId)->exists() : false,
+            Opportunity::class => $taskableId ? Opportunity::query()->visibleTo(Auth::user())->whereKey($taskableId)->exists() : false,
             default => false,
         };
 
@@ -229,10 +229,10 @@ class Index extends Component
             'statuses' => self::STATUSES,
             'priorities' => self::PRIORITIES,
             'targets' => [
-                'accounts' => Account::query()->orderBy('name')->limit(200)->get(['id', 'name']),
-                'contacts' => Contact::query()->orderBy('last_name')->limit(200)->get(['id', 'first_name', 'last_name', 'email']),
-                'leads' => Lead::query()->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'first_name', 'last_name', 'company', 'email']),
-                'opportunities' => Opportunity::query()->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'name']),
+                'accounts' => Account::query()->visibleTo(Auth::user())->orderBy('name')->limit(200)->get(['id', 'name']),
+                'contacts' => Contact::query()->visibleTo(Auth::user())->orderBy('last_name')->limit(200)->get(['id', 'first_name', 'last_name', 'email']),
+                'leads' => Lead::query()->visibleTo(Auth::user())->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'first_name', 'last_name', 'company', 'email']),
+                'opportunities' => Opportunity::query()->visibleTo(Auth::user())->orderBy('updated_at', 'desc')->limit(200)->get(['id', 'name']),
             ],
         ])->layoutData([
             'header' => 'Tarefas',

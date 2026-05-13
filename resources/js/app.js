@@ -5,8 +5,8 @@ import $ from 'jquery';
 window.$ = $;
 window.jQuery = $;
 
-import 'admin-lte/plugins/bootstrap/js/bootstrap.bundle.min.js';
-import 'admin-lte/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js';
+import 'admin-lte/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js';
+import 'overlayscrollbars/js/jquery.overlayScrollbars.min.js';
 import 'admin-lte/dist/js/adminlte.min.js';
 
 const applyDarkMode = (enabled) => {

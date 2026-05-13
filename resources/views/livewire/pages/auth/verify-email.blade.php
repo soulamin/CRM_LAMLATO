@@ -35,29 +35,23 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="card card-outline card-primary">
-    <div class="card-header text-center">
-        <a href="{{ url('/') }}" class="h1"><b>{{ config('app.name', 'CRM') }}</b></a>
+<div>
+    <h1 class="sf-card__title">Verificar email</h1>
+    <div class="sf-card__subtitle">Confirme seu email para liberar o acesso completo</div>
+
+    <div class="sf-callout" role="note">
+        Enviamos um link de verificação para seu email. Se não recebeu, você pode reenviar.
     </div>
-    <div class="card-body">
-        <p class="login-box-msg">Confirme seu email para liberar o acesso completo.</p>
 
-        <p class="text-muted">
-            Enviamos um link de verificação para seu email. Se não recebeu, você pode reenviar.
-        </p>
+    @if (session('status') === 'verification-link-sent')
+        <div class="sf-callout" role="status">Um novo link de verificação foi enviado.</div>
+    @endif
 
-        @if (session('status') === 'verification-link-sent')
-            <div class="alert alert-success">
-                Um novo link de verificação foi enviado.
-            </div>
-        @endif
+    <button type="button" class="btn btn-primary btn-block sf-primary-btn mt-3" wire:click="sendVerification">
+        Reenviar verificação
+    </button>
 
-        <button type="button" class="btn btn-primary btn-block" wire:click="sendVerification">
-            Reenviar verificação
-        </button>
-
-        <button type="button" class="btn btn-outline-danger btn-block mt-2" wire:click="logout">
-            Sair
-        </button>
-    </div>
+    <button type="button" class="btn btn-outline-danger btn-block mt-2" wire:click="logout">
+        Sair
+    </button>
 </div>

@@ -13,44 +13,30 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    @php
-        $routeName = optional(request()->route())->getName();
-        $isRegister = $routeName === 'register';
-        $bodyClass = $isRegister ? 'register-page' : 'login-page';
-        $boxClass = $isRegister ? 'register-box' : 'login-box';
-    @endphp
-    <body class="hold-transition {{ $bodyClass }} {{ $routeName === 'login' ? 'auth-split-body' : '' }}">
-        @if ($routeName === 'login')
-            <div class="auth-split">
-                <div class="auth-split__left">
-                    <div class="auth-left-inner">
-                        {{ $slot }}
-                    </div>
-                </div>
-                <div class="auth-split__right">
-                    <div class="auth-split__right-inner">
-                        <div class="auth-hero__title">Aumente suas vendas com produtividade.</div>
-                        <div class="auth-hero__subtitle">Centralize contas, contatos, oportunidades, tarefas e interações em um só lugar.</div>
-                        <div class="auth-hero__card">
-                            <div class="auth-hero__card-top">
-                                <div class="auth-hero__badge">Tour guiado</div>
-                                <div class="auth-hero__cta">Começar</div>
-                            </div>
-                            <div class="auth-hero__mock">
-                                <div class="auth-hero__mock-bar"></div>
-                                <div class="auth-hero__mock-row"></div>
-                                <div class="auth-hero__mock-row"></div>
-                                <div class="auth-hero__mock-row"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @else
-            <div class="{{ $boxClass }}">
+    <body class="sf-auth">
+        <main class="sf-auth__main" role="main">
+            <a href="{{ url('/') }}" class="sf-auth__brand">
+                <span class="sf-brand__mark" aria-hidden="true">{{ mb_substr(config('app.name', 'CRM'), 0, 1) }}</span>
+                <span class="sf-brand__name">{{ config('app.name', 'CRM') }}</span>
+            </a>
+
+            <div class="sf-auth__card">
                 {{ $slot }}
             </div>
-        @endif
+
+            <footer class="sf-auth__footer">
+                <div class="sf-auth__footer-links">
+                    <a href="{{ url('/') }}">Início</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="{{ route('privacy') }}">Privacidade</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="{{ route('terms') }}">Termos</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="{{ route('support') }}">Suporte</a>
+                </div>
+                <div class="sf-auth__footer-copy">© {{ now()->year }} {{ config('app.name', 'CRM') }}</div>
+            </footer>
+        </main>
 
         @livewireScripts
     </body>

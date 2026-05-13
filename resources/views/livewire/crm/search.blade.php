@@ -67,7 +67,7 @@
                     @else
                         <div class="list-group list-group-flush">
                             @foreach ($results['accounts'] as $item)
-                                <a href="{{ route('crm.accounts.index', ['q' => $item->name]) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
+                                <a href="{{ route('crm.accounts.show', ['account' => $item->id]) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
                                     <span>{{ $item->name }}</span>
                                     <i class="fas fa-chevron-right text-muted"></i>
                                 </a>
@@ -126,7 +126,7 @@
                     @else
                         <div class="list-group list-group-flush">
                             @foreach ($results['leads'] as $item)
-                                <a href="{{ route('crm.leads.index', ['q' => $item->display_name]) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
+                                <a href="{{ route('crm.leads.show', ['lead' => $item->id]) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
                                     <div>
                                         <div>{{ $item->display_name }}</div>
                                         <div class="small text-muted">{{ $item->status }}</div>
@@ -156,7 +156,7 @@
                     @else
                         <div class="list-group list-group-flush">
                             @foreach ($results['opportunities'] as $item)
-                                <a href="{{ route('crm.opportunities.index', ['q' => $item->name]) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
+                                <a href="{{ route('crm.opportunities.show', ['opportunity' => $item->id]) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
                                     <div>
                                         <div>{{ $item->name }}</div>
                                         <div class="small text-muted">{{ $item->stage }} @if($item->amount) · R$ {{ number_format((float) $item->amount, 2, ',', '.') }} @endif</div>

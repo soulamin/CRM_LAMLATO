@@ -57,7 +57,9 @@
                                         <tr wire:key="ld-{{ $lead->id }}">
                                             <td>
                                                 <div class="d-flex align-items-center justify-content-between" style="gap: .75rem;">
-                                                    <div class="font-weight-semibold">{{ $lead->display_name }}</div>
+                                                    <a href="{{ route('crm.leads.show', ['lead' => $lead->id]) }}" class="font-weight-semibold text-dark">
+                                                        {{ $lead->display_name }}
+                                                    </a>
                                                     @if ($lead->tags->isNotEmpty())
                                                         <div class="d-none d-md-flex" style="gap: .35rem; flex-wrap: wrap; justify-content: flex-end;">
                                                             @foreach ($lead->tags->take(3) as $tag)
@@ -234,6 +236,9 @@
                             @if ($editingId && $lead_status !== 'converted')
                                 <button type="button" class="btn btn-outline-primary" wire:click="convert({{ $editingId }})" wire:loading.attr="disabled">
                                     Converter para cliente
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" wire:click="convertWithOpportunity({{ $editingId }})" wire:loading.attr="disabled">
+                                    Converter + oportunidade
                                 </button>
                             @endif
                             <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">

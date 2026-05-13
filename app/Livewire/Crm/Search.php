@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Contact;
 use App\Models\Lead;
 use App\Models\Opportunity;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -36,6 +37,7 @@ class Search extends Component
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $q).'%';
 
             $results['accounts'] = Account::query()
+                ->visibleTo(Auth::user())
                 ->select(['id', 'name'])
                 ->where('name', 'like', $like)
                 ->orderBy('name')
@@ -43,6 +45,7 @@ class Search extends Component
                 ->get();
 
             $results['contacts'] = Contact::query()
+                ->visibleTo(Auth::user())
                 ->select(['id', 'first_name', 'last_name', 'email'])
                 ->where(function ($query) use ($like) {
                     $query
@@ -55,6 +58,7 @@ class Search extends Component
                 ->get();
 
             $results['leads'] = Lead::query()
+                ->visibleTo(Auth::user())
                 ->select(['id', 'first_name', 'last_name', 'company', 'email', 'status'])
                 ->where(function ($query) use ($like) {
                     $query
@@ -68,6 +72,7 @@ class Search extends Component
                 ->get();
 
             $results['opportunities'] = Opportunity::query()
+                ->visibleTo(Auth::user())
                 ->select(['id', 'name', 'amount', 'stage'])
                 ->where('name', 'like', $like)
                 ->orderBy('updated_at', 'desc')

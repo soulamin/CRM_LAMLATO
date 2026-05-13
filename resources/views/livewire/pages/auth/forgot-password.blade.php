@@ -36,44 +36,36 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="card card-outline card-primary">
-    <div class="card-header text-center">
-        <a href="{{ url('/') }}" class="h1"><b>{{ config('app.name', 'CRM') }}</b></a>
-    </div>
-    <div class="card-body">
-        <p class="login-box-msg">Informe seu email para receber o link de redefinição de senha.</p>
+<div>
+    <h1 class="sf-card__title">Redefinir senha</h1>
+    <div class="sf-card__subtitle">Informe seu email para receber o link de redefinição</div>
 
-        @if (session('status'))
-            <div class="alert alert-info">{{ session('status') }}</div>
-        @endif
+    @if (session('status'))
+        <div class="sf-callout" role="status">{{ session('status') }}</div>
+    @endif
 
-        <form wire:submit="sendPasswordResetLink">
-            <div class="input-group mb-3">
-                <input
-                    wire:model="email"
-                    id="email"
-                    type="email"
-                    name="email"
-                    class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}"
-                    placeholder="Email"
-                    autofocus
-                    required
-                >
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-envelope"></span>
-                    </div>
-                </div>
-                @if ($errors->has('email'))
-                    <span class="invalid-feedback d-block">{{ $errors->first('email') }}</span>
-                @endif
-            </div>
+    <form wire:submit="sendPasswordResetLink">
+        <div class="sf-field">
+            <label for="email" class="sf-label">Email</label>
+            <input
+                wire:model="email"
+                id="email"
+                type="email"
+                name="email"
+                class="form-control sf-input {{ $errors->has('email') ? 'is-invalid' : '' }}"
+                autofocus
+                required
+            >
+            @if ($errors->has('email'))
+                <span class="invalid-feedback d-block">{{ $errors->first('email') }}</span>
+            @endif
+        </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Enviar link</button>
-        </form>
+        <button type="submit" class="btn btn-primary btn-block sf-primary-btn mt-3">Enviar link</button>
+    </form>
 
-        <p class="mt-3 mb-0">
-            <a href="{{ route('login') }}" wire:navigate>Voltar ao login</a>
-        </p>
+    <div class="sf-divider">ou</div>
+    <div class="text-center">
+        <a href="{{ route('login') }}" wire:navigate class="sf-link">Voltar ao login</a>
     </div>
 </div>

@@ -62,7 +62,7 @@ class Index extends Component
 
     public function openEdit(int $id): void
     {
-        $account = Account::query()->with(['tags'])->findOrFail($id);
+        $account = Account::query()->visibleTo(Auth::user())->with(['tags'])->findOrFail($id);
 
         $this->editingId = $account->id;
         $this->name = (string) $account->name;
@@ -119,7 +119,7 @@ class Index extends Component
         unset($validated['tags']);
 
         if ($this->editingId) {
-            $account = Account::query()->findOrFail($this->editingId);
+            $account = Account::query()->visibleTo(Auth::user())->findOrFail($this->editingId);
             $account->fill($validated);
             $account->updated_by = $userId;
             $account->save();
@@ -149,7 +149,7 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        Account::query()->findOrFail($id)->delete();
+        Account::query()->visibleTo(Auth::user())->findOrFail($id)->delete();
         session()->flash('success', 'Conta removida.');
     }
 
@@ -239,6 +239,7 @@ class Index extends Component
     {
         $q = trim($this->q);
         $query = Account::query()
+            ->visibleTo(Auth::user())
             ->with(['tags:id,name'])
             ->orderBy('name');
 

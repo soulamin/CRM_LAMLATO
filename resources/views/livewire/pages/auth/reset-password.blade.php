@@ -69,79 +69,60 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="card card-outline card-primary">
-    <div class="card-header text-center">
-        <a href="{{ url('/') }}" class="h1"><b>{{ config('app.name', 'CRM') }}</b></a>
-    </div>
-    <div class="card-body">
-        <p class="login-box-msg">Defina uma nova senha</p>
+<div>
+    <h1 class="sf-card__title">Definir nova senha</h1>
+    <div class="sf-card__subtitle">Escolha uma senha nova para sua conta</div>
 
-        <form wire:submit="resetPassword">
-            <div class="input-group mb-3">
-                <input
-                    wire:model="email"
-                    id="email"
-                    type="email"
-                    name="email"
-                    class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}"
-                    placeholder="Email"
-                    autocomplete="username"
-                    autofocus
-                    required
-                >
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-envelope"></span>
-                    </div>
-                </div>
-                @if ($errors->has('email'))
-                    <span class="invalid-feedback d-block">{{ $errors->first('email') }}</span>
-                @endif
-            </div>
+    <form wire:submit="resetPassword">
+        <div class="sf-field">
+            <label for="email" class="sf-label">Email</label>
+            <input
+                wire:model="email"
+                id="email"
+                type="email"
+                name="email"
+                class="form-control sf-input {{ $errors->has('email') ? 'is-invalid' : '' }}"
+                autocomplete="username"
+                autofocus
+                required
+            >
+            @if ($errors->has('email'))
+                <span class="invalid-feedback d-block">{{ $errors->first('email') }}</span>
+            @endif
+        </div>
 
-            <div class="input-group mb-3">
-                <input
-                    wire:model="password"
-                    id="password"
-                    type="password"
-                    name="password"
-                    class="form-control {{ $errors->has('password') ? 'is-invalid' : '' }}"
-                    placeholder="Nova senha"
-                    autocomplete="new-password"
-                    required
-                >
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-lock"></span>
-                    </div>
-                </div>
-                @if ($errors->has('password'))
-                    <span class="invalid-feedback d-block">{{ $errors->first('password') }}</span>
-                @endif
-            </div>
+        <div class="sf-field">
+            <label for="password" class="sf-label">Nova senha</label>
+            <input
+                wire:model="password"
+                id="password"
+                type="password"
+                name="password"
+                class="form-control sf-input {{ $errors->has('password') ? 'is-invalid' : '' }}"
+                autocomplete="new-password"
+                required
+            >
+            @if ($errors->has('password'))
+                <span class="invalid-feedback d-block">{{ $errors->first('password') }}</span>
+            @endif
+        </div>
 
-            <div class="input-group mb-3">
-                <input
-                    wire:model="password_confirmation"
-                    id="password_confirmation"
-                    type="password"
-                    name="password_confirmation"
-                    class="form-control {{ $errors->has('password_confirmation') ? 'is-invalid' : '' }}"
-                    placeholder="Confirmar senha"
-                    autocomplete="new-password"
-                    required
-                >
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-lock"></span>
-                    </div>
-                </div>
-                @if ($errors->has('password_confirmation'))
-                    <span class="invalid-feedback d-block">{{ $errors->first('password_confirmation') }}</span>
-                @endif
-            </div>
+        <div class="sf-field">
+            <label for="password_confirmation" class="sf-label">Confirmar senha</label>
+            <input
+                wire:model="password_confirmation"
+                id="password_confirmation"
+                type="password"
+                name="password_confirmation"
+                class="form-control sf-input {{ $errors->has('password_confirmation') ? 'is-invalid' : '' }}"
+                autocomplete="new-password"
+                required
+            >
+            @if ($errors->has('password_confirmation'))
+                <span class="invalid-feedback d-block">{{ $errors->first('password_confirmation') }}</span>
+            @endif
+        </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Redefinir senha</button>
-        </form>
-    </div>
+        <button type="submit" class="btn btn-primary btn-block sf-primary-btn mt-3">Redefinir senha</button>
+    </form>
 </div>

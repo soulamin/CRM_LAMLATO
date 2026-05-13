@@ -207,6 +207,9 @@
                                     <button type="button" class="btn btn-outline-primary" wire:click="convert({{ $editingId }})" wire:loading.attr="disabled">
                                         Converter para cliente
                                     </button>
+                                    <button type="button" class="btn btn-outline-primary" wire:click="convertWithOpportunity({{ $editingId }})" wire:loading.attr="disabled">
+                                        Converter + oportunidade
+                                    </button>
                                 @endif
                                 <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
                                     <span wire:loading.remove>Salvar</span>

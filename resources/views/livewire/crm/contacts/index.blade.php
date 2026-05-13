@@ -52,7 +52,9 @@
                                     @forelse ($contacts as $contact)
                                         <tr wire:key="ct-{{ $contact->id }}">
                                             <td>
-                                                <div class="font-weight-semibold">{{ $contact->display_name }}</div>
+                                                <a href="{{ route('crm.contacts.show', ['contact' => $contact->id]) }}" class="font-weight-semibold text-dark">
+                                                    {{ $contact->display_name }}
+                                                </a>
                                                 @if ($contact->email)
                                                     <div class="small text-muted">{{ $contact->email }}</div>
                                                 @endif

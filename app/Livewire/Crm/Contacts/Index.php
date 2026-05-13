@@ -67,7 +67,7 @@ class Index extends Component
 
     public function openEdit(int $id): void
     {
-        $contact = Contact::query()->with(['tags'])->findOrFail($id);
+        $contact = Contact::query()->visibleTo(Auth::user())->with(['tags'])->findOrFail($id);
 
         $this->editingId = $contact->id;
         $this->account_id = $contact->account_id;
@@ -115,8 +115,17 @@ class Index extends Component
         $tagsRaw = (string) ($validated['tags'] ?? '');
         unset($validated['tags']);
 
+        if (($validated['account_id'] ?? null) !== null) {
+            $accountId = (int) $validated['account_id'];
+            $accountVisible = Account::query()->visibleTo(Auth::user())->whereKey($accountId)->exists();
+            if (! $accountVisible) {
+                $this->addError('account_id', 'Selecione uma conta válida.');
+                return;
+            }
+        }
+
         if ($this->editingId) {
-            $contact = Contact::query()->findOrFail($this->editingId);
+            $contact = Contact::query()->visibleTo(Auth::user())->findOrFail($this->editingId);
             $contact->fill($validated);
             $contact->updated_by = $userId;
             $contact->save();
@@ -146,7 +155,7 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        Contact::query()->findOrFail($id)->delete();
+        Contact::query()->visibleTo(Auth::user())->findOrFail($id)->delete();
         session()->flash('success', 'Contato removido.');
     }
 
@@ -233,6 +242,7 @@ class Index extends Component
         $q = trim($this->q);
 
         $query = Contact::query()
+            ->visibleTo(Auth::user())
             ->with(['account:id,name'])
             ->with(['tags:id,name'])
             ->orderBy('last_name')
@@ -254,7 +264,7 @@ class Index extends Component
 
         return view('livewire.crm.contacts.index', [
             'contacts' => $query->paginate(12),
-            'accountsForSelect' => Account::query()->orderBy('name')->limit(200)->get(['id', 'name']),
+            'accountsForSelect' => Account::query()->visibleTo(Auth::user())->orderBy('name')->limit(200)->get(['id', 'name']),
             'customFieldDefinitions' => $this->customFieldDefinitions(),
         ])->layoutData([
             'header' => 'Contatos',
